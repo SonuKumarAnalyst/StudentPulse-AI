@@ -433,3 +433,42 @@ def test_interview_generation_respects_selected_role_type_and_difficulty(
     })
     assert response.status_code == 201, response.text
     assert observed == {"role": role_name, "type": interview_type, "difficulty": difficulty, "count": 1}
+
+@pytest.mark.parametrize("requested,expected", [("hr", "behavioral"), ("custom", "mixed")])
+def test_interview_formats_and_job_context(client, monkeypatch, requested, expected):
+    _, headers = register(client, f"interview.{requested}@example.com")
+    role = client.get("/api/v1/career-roles", headers=headers).json()[0]
+
+    async def fake_questions(context, role_name, interview_type, difficulty, count):
+        assert interview_type == expected
+        assert context["interview_job_description"] == "Prepare reports for a small team."
+        assert context["interview_focus_area"] == "Reporting"
+        return GeneratedInterviewSet(questions=[GeneratedInterviewQuestion(
+            question="How would you explain a report to your team?",
+            category="behavioral", difficulty=difficulty,
+        )])
+
+    monkeypatch.setattr("app.api.routes.interviews.generate_interview_questions", fake_questions)
+    response = client.post("/api/v1/interviews/questions", headers=headers, json={
+        "career_role_id": role["id"], "interview_type": requested,
+        "difficulty": "beginner", "question_count": 1, "focus_area": "Reporting",
+        "job_description": "Prepare reports for a small team.",
+    })
+    assert response.status_code == 201, response.text
+    assert response.json()["interview_type"] == requested
+    session = client.get(f"/api/v1/interviews/sessions/{response.json()['session_id']}", headers=headers).json()
+    assert session["feedback"]["configuration"]["job_description"] == "Prepare reports for a small team."
+
+
+@pytest.mark.parametrize("level,score,expected", [
+    ("beginner", 9, "intermediate"),
+    ("advanced", 9, "advanced"),
+    ("intermediate", 3, "beginner"),
+    ("beginner", 2, "beginner"),
+    ("intermediate", None, "intermediate"),
+    ("intermediate", 6, "intermediate"),
+])
+def test_follow_up_difficulty_bounds(level, score, expected):
+    from app.api.routes.interviews import follow_up_difficulty
+
+    assert follow_up_difficulty(level, score) == expected

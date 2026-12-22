@@ -1,0 +1,65 @@
+.site-width { width: min(1200px, 88%); margin-inline: auto; }
+.site-section { padding-block: clamp(3.5rem, 6vw, 6rem); }
+.site-links a { padding-block: .75rem; color: #415467; font-size: .94rem; font-weight: 600; }
+.site-links a:hover, .landing footer a:hover { color: #087e83; }
+.site-button { min-height: 44px; align-items: center; justify-content: center; gap: .65rem; padding: .65rem 1.25rem; border-radius: 11px; font-weight: 700; font-size: .92rem; }
+.site-button svg, .feature-icon { transition: transform .2s; }
+.site-button:hover svg:last-child { transform: translateX(3px); }
+.hero { background: linear-gradient(108deg, #f6f9fc 20%, #edf7f7); overflow: clip; padding-block: clamp(3rem, 4.8vw, 5.5rem); }
+.hero h1 { font-size: clamp(3rem, 5.65vw, 5.2rem); color: #102d46; line-height: 1.035; letter-spacing: -.063em; font-weight: 800; margin: 1.4rem 0 2rem; }
+.hero h1 span { position: relative; color: #087e83; }
+.hero h1 svg { position: absolute; left: 2%; width: 100%; height: .19em; bottom: -.025em; }
+.hero .site-button { min-height: 52px; padding-inline: 1.45rem; font-size: .965rem; }
+.hero-art { position: relative; isolation: isolate; display: grid; place-items: center; }
+.hero-art img { width: 97%; animation: arrive .68s ease-out; }
+.hero-art::before, .hero-art::after, .orbit { content: ''; position: absolute; aspect-ratio: 1; border-radius: 50%; z-index: -1; }
+.hero-art::before { width: 83%; background: #d7eeec; top: 12%; }
+.hero-art::after { width: 97%; top: 5%; border: 1px solid #087e8329; }
+.orbit { width: 111%; top: -2%; border: 1px solid #087e8319; }
+.orbit::before, .orbit::after { content: ''; position: absolute; width: 12px; aspect-ratio: 1; background: #f47735; border-radius: 50%; top: 23%; left: 6.4%; }
+.orbit::after { background: #087e83; top: 69%; left: 95%; }
+.landing h2 { font-size: clamp(2rem, 3.25vw, 3rem); font-weight: 750; letter-spacing: -.05em; line-height: 1.14; }
+.landing section:not(#how-it-works) h2 { color: #102d46; }
+.eyebrow { color: #087e83; margin-bottom: .8rem; text-transform: uppercase; font-size: .75rem; font-weight: 800; letter-spacing: .15em; }
+.eyebrow::before { content: ''; display: inline-block; width: 1.6rem; height: 2px; margin-right: .65rem; background: #f47735; vertical-align: middle; }
+#how-it-works .eyebrow { color: #9beddf; }
+.feature-list > :nth-child(3n+2) .feature-icon { background: #fff1e7; color: #bb510d; }
+.feature-list > :nth-child(3n) .feature-icon { background: #edf1f8; color: #102d46; }
+.feature-list a:hover .feature-icon { transform: translateY(-3px); }
+.story-timeline { position: relative; margin-top: 3rem; display: grid; gap: 1.75rem; }
+.story-step-number { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #087e83; font-weight: 700; }
+.story-step h3 { font-size: 1.05rem; }
+.story-step p { font-size: .9rem; line-height: 1.65; color: #ccdae4; }
+.story-timeline-track { display: none; }
+@media (min-width: 960px) {
+  .story-timeline { grid-template-columns: repeat(5, 1fr); }
+  .story-timeline-track { display: block; position: absolute; inset: 22px 14% auto 0; height: 2px; background: #ffffff29; }
+  .story-timeline-track span { display: block; height: 100%; background: #f47735; transform-origin: left; transform: scaleX(var(--timeline-progress)); transition: transform .65s; }
+  .story-step { position: relative; }
+}
+@media (max-width: 959px) {
+  .story-step { padding-left: 60px; }
+  .story-step-number { float: left; margin-left: -60px; }
+  .story-step h3 { margin-top: 0; }
+  .hero .site-button { padding-inline: .9rem; font-size: .87rem; }
+}
+@media (max-width: 767px) {
+  .site-width { width: 90%; }
+  .hero { padding-block: 2.75rem 2rem; text-align: center; }
+  .hero h1 { font-size: clamp(2.6rem, 11.8vw, 4.5rem); }
+  .hero p { margin-inline: auto; }
+  .hero .flex { justify-content: center; }
+  .hero-art { width: min(86%, 390px); margin: 1.5rem auto 0; }
+  .hero .site-button { flex: 1 1 132px; padding: .6rem; gap: .35rem; }
+  .hero .site-button svg { flex-shrink: 0; width: 16px; }
+  .feature-list { margin-top: 1.5rem; }
+  .feature-list a { padding-inline: .5rem; }
+  .landing nav { gap: .45rem; height: 66px; }
+  .landing nav > div { gap: 4px; }
+  .landing nav > a { gap: .45rem; }
+  .landing nav > a img { width: 34px; }
+  .landing nav > a span { font-size: 1.06rem; }
+}
+@media (max-width: 445px) {
+  .hero .site-button { flex-basis: 100%; min-height: 46px; }
+}

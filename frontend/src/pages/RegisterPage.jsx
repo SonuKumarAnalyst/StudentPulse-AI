@@ -52,7 +52,7 @@ export default function RegisterPage() {
     <AuthLayout mode="register">
       <div className="mb-6">
         <p className="text-sm font-semibold text-blue-700">Start your student workspace</p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#102D46]">Create your account</h2>
+        <h1 className="app-page-title mt-2">Create your account</h1>
         <p className="mt-2 text-sm leading-6 text-slate-500">Your academic and career journey, organized in one place.</p>
       </div>
 

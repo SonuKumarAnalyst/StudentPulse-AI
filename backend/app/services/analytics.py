@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -69,9 +69,9 @@ def build_dashboard(db: Session, student: Student) -> dict:
     role = None
     if student.career_goal:
         role = db.scalar(select(CareerRole).where(
-            CareerRole.name.ilike(student.career_goal),
+            func.lower(CareerRole.name) == student.career_goal.lower(),
             (CareerRole.is_template.is_(True)) | (CareerRole.owner_student_id == student.id),
-        ))
+        ).order_by(CareerRole.is_template.desc(), CareerRole.id))
     skill_gap = []
     skill_score = None
     if role and role.requirements:

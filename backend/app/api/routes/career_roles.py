@@ -1,7 +1,7 @@
 """Shared role templates and student-owned editable role benchmarks."""
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_accessible_role, get_current_student
@@ -27,6 +27,11 @@ def list_roles(db: Session = Depends(get_db), student: Student = Depends(get_cur
 
 @router.post("", response_model=CareerRoleOut, status_code=status.HTTP_201_CREATED)
 def create_role(payload: CareerRoleCreate, db: Session = Depends(get_db), student: Student = Depends(get_current_student)):
+    if db.scalar(select(CareerRole.id).where(
+        func.lower(CareerRole.name) == payload.name.lower(),
+        or_(CareerRole.is_template.is_(True), CareerRole.owner_student_id == student.id),
+    )) is not None:
+        raise HTTPException(status_code=409, detail="An accessible role already uses this name.")
     role = CareerRole(
         owner_student_id=student.id,
         name=payload.name.strip(),
@@ -49,6 +54,12 @@ def read_role(role_id: int, db: Session = Depends(get_db), student: Student = De
 @router.patch("/{role_id}", response_model=CareerRoleOut)
 def update_role(role_id: int, payload: CareerRoleUpdate, db: Session = Depends(get_db), student: Student = Depends(get_current_student)):
     role = owned_role(db, role_id, student.id)
+    if payload.name and db.scalar(select(CareerRole.id).where(
+        CareerRole.id != role.id,
+        func.lower(CareerRole.name) == payload.name.lower(),
+        or_(CareerRole.is_template.is_(True), CareerRole.owner_student_id == student.id),
+    )) is not None:
+        raise HTTPException(status_code=409, detail="An accessible role already uses this name.")
     for key, value in payload.model_dump(exclude_unset=True).items():
         setattr(role, key, value.strip() if key == "name" and value else value)
     db.commit()

@@ -319,7 +319,7 @@ class ProjectCreate(BaseModel):
 
 
 class ProjectUpdate(PatchModel):
-    non_nullable_fields = ("title", "technologies")
+    non_nullable_fields = ("title", "technologies", "category", "status", "skills_demonstrated")
     title: str | None = Field(default=None, min_length=1, max_length=180)
     description: str | None = None
     technologies: list[str] | None = Field(default=None, max_length=50)
@@ -386,7 +386,7 @@ class CertificationCreate(BaseModel):
 
 
 class CertificationUpdate(PatchModel):
-    non_nullable_fields = ("title",)
+    non_nullable_fields = ("title", "category")
     title: str | None = Field(default=None, min_length=1, max_length=180)
     issuer: str | None = Field(default=None, max_length=160)
     category: str | None = Field(default=None, min_length=1, max_length=80)
@@ -518,9 +518,14 @@ class GeneratedRoadmap(BaseModel):
 
 class InterviewQuestionRequest(BaseModel):
     career_role_id: int | None = None
-    interview_type: Literal["technical", "behavioral"]
+    interview_type: Literal["technical", "behavioral", "mixed", "hr", "custom"]
     difficulty: Literal["beginner", "intermediate", "advanced"]
     question_count: int = Field(default=5, ge=1, le=15)
+    duration_minutes: Literal[10, 20, 30] = 20
+    answer_mode: Literal["text", "voice", "both"] = "text"
+    interview_mode: Literal["text", "voice", "in_person"] = "text"
+    focus_area: str | None = Field(default=None, max_length=120)
+    job_description: str | None = Field(default=None, max_length=2000)
 
 
 class GeneratedInterviewQuestion(BaseModel):
@@ -537,7 +542,7 @@ class GeneratedInterviewSet(BaseModel):
 class InterviewQuestionGenerationOut(BaseModel):
     session_id: int
     career_role: str
-    interview_type: Literal["technical", "behavioral"]
+    interview_type: Literal["technical", "behavioral", "mixed", "hr", "custom"]
     difficulty: Literal["beginner", "intermediate", "advanced"]
     questions: list[GeneratedInterviewQuestion] = Field(min_length=1, max_length=15)
 
@@ -709,6 +714,12 @@ class InterviewSessionCreate(BaseModel):
     target_role: str = Field(min_length=1, max_length=140)
     career_role_id: int | None = None
     questions: list[str] = Field(default_factory=list, max_length=50)
+    interview_type: Literal["technical", "behavioral", "mixed"] = "technical"
+    difficulty: Literal["beginner", "intermediate", "advanced"] = "intermediate"
+    duration_minutes: Literal[10, 20, 30] = 20
+    answer_mode: Literal["text", "voice", "both"] = "text"
+    interview_mode: Literal["text", "voice", "in_person"] = "text"
+    focus_area: str | None = Field(default=None, max_length=120)
 
     @field_validator("target_role")
     @classmethod
@@ -775,6 +786,34 @@ class InterviewEvaluationOut(BaseModel):
     evaluation: InterviewAnswerEvaluation
     source: Literal["gemini"] = "gemini"
     disclaimer: str = "Practice feedback only; this is not an official hiring assessment."
+
+
+class InterviewFollowUpRequest(BaseModel):
+    question_index: int = Field(ge=0)
+    answer: str = Field(min_length=1, max_length=10000)
+
+    @field_validator("answer")
+    @classmethod
+    def trim_follow_up_answer(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Answer cannot be blank.")
+        return value
+
+
+class InterviewFollowUp(BaseModel):
+    question: str = Field(min_length=10, max_length=600)
+    category: Literal["technical", "behavioral"]
+    difficulty: Literal["beginner", "intermediate", "advanced"]
+    related_skill: str | None = Field(default=None, max_length=120)
+    based_on_question_index: int = Field(ge=0)
+
+
+class InterviewFollowUpOut(BaseModel):
+    session_id: int
+    question_index: int
+    follow_up: InterviewFollowUp
+    source: Literal["gemini"] = "gemini"
 
 
 class InterviewSessionSummary(BaseModel):

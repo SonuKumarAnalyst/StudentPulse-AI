@@ -1,5 +1,4 @@
 import { createElement, useEffect, useId, useState } from 'react'
-import { Link } from 'react-router-dom'
 
 function reducedMotion() {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -28,57 +27,6 @@ export function Reveal({ children, className = '', delay = 0, as = 'div', ...pro
     id: revealId,
     className: `motion-reveal ${visible ? 'is-visible' : ''} ${className}`,
     style: { '--reveal-delay': `${delay}ms`, ...props.style },
-  }, children)
-}
-
-export function InteractiveCard({ as = 'article', children, className = '', ...props }) {
-  function handlePointerMove(event) {
-    if (event.pointerType !== 'mouse' || reducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - rect.left) / rect.width
-    const y = (event.clientY - rect.top) / rect.height
-    event.currentTarget.style.setProperty('--spot-x', `${x * 100}%`)
-    event.currentTarget.style.setProperty('--spot-y', `${y * 100}%`)
-    event.currentTarget.style.setProperty('--tilt-x', `${(0.5 - y) * 4}deg`)
-    event.currentTarget.style.setProperty('--tilt-y', `${(x - 0.5) * 5}deg`)
-  }
-
-  function resetPointer(event) {
-    event.currentTarget.style.setProperty('--tilt-x', '0deg')
-    event.currentTarget.style.setProperty('--tilt-y', '0deg')
-    event.currentTarget.style.setProperty('--spot-x', '50%')
-    event.currentTarget.style.setProperty('--spot-y', '50%')
-  }
-
-  return createElement(as, {
-    ...props,
-    onPointerMove: handlePointerMove,
-    onPointerLeave: resetPointer,
-    className: `interactive-card ${className}`,
-  }, children)
-}
-
-export function MagneticLink({ to, href, children, className = '', ...props }) {
-  const Tag = to ? Link : 'a'
-
-  function updatePointer(event) {
-    if (event.pointerType !== 'mouse' || reducedMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    event.currentTarget.style.setProperty('--magnetic-x', `${((event.clientX - rect.left) / rect.width - 0.5) * 7}px`)
-    event.currentTarget.style.setProperty('--magnetic-y', `${((event.clientY - rect.top) / rect.height - 0.5) * 7}px`)
-  }
-
-  function resetPointer(event) {
-    event.currentTarget.style.setProperty('--magnetic-x', '0px')
-    event.currentTarget.style.setProperty('--magnetic-y', '0px')
-  }
-
-  return createElement(Tag, {
-    ...props,
-    ...(to ? { to } : { href }),
-    onPointerMove: updatePointer,
-    onPointerLeave: resetPointer,
-    className: `magnetic-link ${className}`,
   }, children)
 }
 

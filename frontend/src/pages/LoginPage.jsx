@@ -37,8 +37,8 @@ export default function LoginPage() {
     <AuthLayout mode="login">
       <div className="mb-7">
         <p className="text-sm font-semibold text-blue-700">Welcome back</p>
-        <h2 className="mt-2 text-3xl font-bold tracking-tight text-[#102D46]">Sign in to your workspace</h2>
-        <p className="mt-2 text-sm leading-6 text-slate-500">Pick up where you left off with your student success snapshot.</p>
+        <h1 className="app-page-title mt-2">Sign in to your workspace</h1>
+        <p className="mt-2 text-sm leading-6 text-slate-500">Enter your account email and password to continue.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -72,8 +72,8 @@ export default function LoginPage() {
       <p className="mt-6 text-center text-sm text-slate-500">
         New to StudentPulse AI? <Link to="/register" className="font-semibold text-blue-700 hover:text-blue-800">Create an account</Link>
       </p>
-      <div className="mt-8 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-xs leading-5 text-slate-700">
-        <span className="font-semibold text-orange-800">Demo access:</span> Use the demo account configured locally by the project administrator. Never use demo credentials for a personal account.
+      <div className="mt-8 border-t border-slate-200 pt-5 text-xs leading-5 text-slate-500">
+        <span className="font-semibold text-orange-800">Demo access ·</span> Use the demo account configured locally by the project administrator. Never use demo credentials for a personal account.
       </div>
     </AuthLayout>
   )

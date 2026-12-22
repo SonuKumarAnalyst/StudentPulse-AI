@@ -62,12 +62,10 @@ def seed_demo_data(db: Session) -> None:
             db.add(role)
 
     student = db.scalar(select(Student).where(Student.email == settings.demo_student_email.lower()))
-    # Keep a previously-created local demo account usable when its example address changes.
-    if student is None:
-        student = db.scalar(select(Student).where(Student.is_demo.is_(True)).order_by(Student.id).limit(1))
-        if student is not None:
-            student.email = settings.demo_student_email.lower()
-            student.password_hash = hash_password(settings.demo_student_password)
+    # Never modify or populate a personal account matching the configured demo email.
+    if student is not None and not student.is_demo:
+        db.commit()
+        return
     if student is None:
         student = Student(
             full_name="Maya Demo",

@@ -1,10 +1,9 @@
-import { AlertCircle, CheckCircle2, LoaderCircle } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Inbox, LoaderCircle } from 'lucide-react'
 import Button from './Button'
 
-export function LoadingState({ label = 'Loading your student success snapshot…' }) {
+export function LoadingState({ label = 'Loading your overview…' }) {
   return (
     <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-5 sm:p-7" role="status" aria-live="polite">
-      <span className="sr-only">{label}</span>
       <div className="flex items-center gap-3 text-sm font-medium text-slate-600"><LoaderCircle className="animate-spin text-kiet-teal" size={20} aria-hidden="true" />{label}</div>
       <div className="grid gap-3 sm:grid-cols-3" aria-hidden="true">{[1, 2, 3].map((item) => <div key={item} className="h-24 animate-pulse rounded-xl bg-slate-100" />)}</div>
       <div className="h-44 animate-pulse rounded-xl bg-slate-100" aria-hidden="true" />
@@ -33,9 +32,10 @@ export function SuccessNotice({ children }) {
 
 export function EmptyState({ title, detail }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-7 text-center">
+    <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-8 text-center">
+      <Inbox className="mx-auto mb-3 text-kiet-teal" size={26} strokeWidth={1.6} aria-hidden="true" />
       <p className="text-sm font-semibold text-slate-700">{title}</p>
-      {detail && <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-slate-500">{detail}</p>}
+      {detail && <p className="mx-auto mt-1 max-w-sm text-sm leading-6 text-slate-500">{detail}</p>}
     </div>
   )
 }

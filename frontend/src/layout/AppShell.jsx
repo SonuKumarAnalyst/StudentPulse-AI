@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react'
+import { LoadingState } from '../components/ui/Status'
+import ConfirmationProvider from '../components/ui/Confirmation'
+import Modal from '../components/ui/Modal'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import AppTopbar from '../components/navigation/AppTopbar'
@@ -17,23 +20,30 @@ export default function AppShell() {
   const location = useLocation()
 
   useEffect(() => {
-    const closeOnEscape = (event) => { if (event.key === 'Escape') { setMobileMenuOpen(false); setCommandOpen(false) } }
+    if (!location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [location.pathname, location.hash])
+
+  useEffect(() => {
+    const media = window.matchMedia('(min-width: 1024px)')
+    const handleResize = () => { if (media.matches) setMobileMenuOpen(false) }
+    media.addEventListener('change', handleResize)
+    return () => media.removeEventListener('change', handleResize)
+  }, [])
+
+  useEffect(() => {
     const openCommands = (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
+        if (document.querySelector('dialog[open]') && !mobileMenuOpen) return
         setCommandOpen(true)
         setMobileMenuOpen(false)
       }
     }
-    document.addEventListener('keydown', closeOnEscape)
     document.addEventListener('keydown', openCommands)
-    if (mobileMenuOpen || commandOpen) document.body.style.overflow = 'hidden'
     return () => {
-      document.removeEventListener('keydown', closeOnEscape)
       document.removeEventListener('keydown', openCommands)
-      document.body.style.overflow = ''
     }
-  }, [mobileMenuOpen, commandOpen])
+  }, [mobileMenuOpen])
 
   useEffect(() => {
     try {
@@ -44,24 +54,28 @@ export default function AppShell() {
   }, [collapsed])
 
   return (
-    <div className="min-h-screen bg-kiet-surface text-kiet-ink">
-      <aside className={`fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block ${collapsed ? 'w-[84px]' : 'w-[264px]'}`}>
+    <div className="workspace min-h-screen bg-kiet-surface text-kiet-ink">
+      <a href="#workspace-content" className="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-3">Skip to content</a>
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden transition-[width] duration-200 lg:block ${collapsed ? 'w-[84px]' : 'w-[252px]'}`}>
         <Sidebar collapsed={collapsed} onToggleCollapsed={() => setCollapsed((value) => !value)} />
       </aside>
 
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button className="absolute inset-0 bg-kiet-deep/70 backdrop-blur-[2px]" onClick={() => setMobileMenuOpen(false)} aria-label="Close navigation overlay" />
-          <aside role="dialog" aria-modal="true" aria-label="Mobile navigation" className="relative h-full w-[min(84vw,304px)] shadow-2xl motion-reveal is-visible">
-            <Sidebar mobile onClose={() => setMobileMenuOpen(false)} />
-          </aside>
-        </div>
+        <Modal aria-label="Mobile navigation" onClose={() => setMobileMenuOpen(false)} className="drawer">
+          <Sidebar mobile onClose={() => setMobileMenuOpen(false)} />
+        </Modal>
       )}
 
-      <div className={`min-h-screen transition-[padding] duration-200 ${collapsed ? 'lg:pl-[84px]' : 'lg:pl-[264px]'}`}>
+      <div className={`min-h-screen transition-[padding] duration-200 ${collapsed ? 'lg:pl-[84px]' : 'lg:pl-[252px]'}`}>
         <AppTopbar onMenuClick={() => setMobileMenuOpen(true)} onOpenCommand={() => setCommandOpen(true)} />
-        <main className="mx-auto w-full max-w-[1560px] px-4 pb-10 pt-5 sm:px-6 lg:px-8 lg:pt-6 2xl:px-10">
-          <div key={location.pathname} className="page-motion-enter"><Outlet /></div>
+        <main id="workspace-content" tabIndex={-1} className="mx-auto w-full max-w-[1430px] px-4 pb-12 pt-6 outline-none sm:px-6 lg:px-8 lg:pt-8 2xl:px-10">
+          <div key={location.pathname} className="page-motion-enter" data-page={location.pathname.slice(1)}>
+            <ConfirmationProvider>
+              <Suspense fallback={<LoadingState label="Loading workspace…" />}>
+                <Outlet />
+              </Suspense>
+            </ConfirmationProvider>
+          </div>
         </main>
       </div>
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />

@@ -9,12 +9,12 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_student
 from app.db.session import get_db
 from app.models.entities import (
-    AcademicRecord, AcademicSubject, Certification, InterviewPracticeSession,
-    LearningGoal, Project, RecommendationPlan, RoadmapTask, Skill, Student,
+    AcademicRecord, AcademicSubject, CareerRole, Certification, InterviewPracticeSession,
+    LearningGoal, ProgressRecord, Project, RecommendationPlan, RoadmapTask, Skill, Student,
 )
 from app.schemas.entities import (
     AcademicRecordOut, CertificationOut, InterviewSessionOut, LearningGoalOut,
-    ProjectOut, RecommendationPlanOut, RoadmapTaskOut, SkillOut, StudentOut,
+    CareerRoleOut, ProgressRecordOut, ProjectOut, RecommendationPlanOut, RoadmapTaskOut, SkillOut, StudentOut,
     StudentProfileUpdate, SubjectOut,
 )
 
@@ -33,6 +33,9 @@ def update_profile(
     student: Student = Depends(get_current_student),
 ):
     changes = payload.model_dump(exclude_unset=True)
+    if "email" in changes and changes["email"] != student.email:
+        raise HTTPException(status_code=403, detail="Email changes require a verification workflow.")
+    changes.pop("email", None)
     if not changes:
         raise HTTPException(status_code=422, detail="Provide at least one profile field to update.")
     if "email" in changes and changes["email"] != student.email:
@@ -53,6 +56,7 @@ def export_student_data(db: Session = Depends(get_db), student: Student = Depend
         "academic_subjects": (AcademicSubject, SubjectOut),
         "academic_records": (AcademicRecord, AcademicRecordOut),
         "skills": (Skill, SkillOut),
+        "progress_records": (ProgressRecord, ProgressRecordOut),
         "projects": (Project, ProjectOut),
         "certifications": (Certification, CertificationOut),
         "roadmaps": (RecommendationPlan, RecommendationPlanOut),
@@ -64,6 +68,8 @@ def export_student_data(db: Session = Depends(get_db), student: Student = Depend
     for key, (entity, schema) in statements.items():
         rows = db.scalars(select(entity).where(entity.student_id == student.id)).all()
         exported[key] = [schema.model_validate(row).model_dump(mode="json") for row in rows]
+    roles = db.scalars(select(CareerRole).where(CareerRole.owner_student_id == student.id, CareerRole.is_template.is_(False))).all()
+    exported["career_roles"] = [CareerRoleOut.model_validate(role).model_dump(mode="json") for role in roles]
     return {
         "application": "StudentPulse AI",
         "exported_at": datetime.now(timezone.utc).isoformat(),

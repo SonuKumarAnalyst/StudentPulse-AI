@@ -40,3 +40,5 @@ def upgrade_sqlite_schema(engine: Engine) -> None:
                 if name not in existing:
                     connection.execute(text(f'ALTER TABLE "{table}" ADD COLUMN "{name}" {definition}'))
                     existing.add(name)
+        if "projects" in tables:
+            connection.execute(text("CREATE INDEX IF NOT EXISTS ix_projects_status ON projects (status)"))

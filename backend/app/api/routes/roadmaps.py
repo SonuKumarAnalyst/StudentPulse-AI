@@ -236,8 +236,6 @@ def update_plan(plan_id: int, payload: RecommendationPlanUpdate, db: Session = D
     changes = payload.model_dump(exclude_unset=True)
     if "target_role_id" in changes and changes["target_role_id"] is not None:
         get_accessible_role(db, changes["target_role_id"], student.id)
-    if "content" in changes and changes["content"] is not None:
-        changes["content"] = changes["content"].model_dump()
     for key, value in changes.items():
         setattr(plan, key, value)
     db.commit()

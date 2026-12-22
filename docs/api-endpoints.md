@@ -27,8 +27,10 @@ Base URL: `http://127.0.0.1:8000`. All application routes are under `/api/v1`. P
 | Certifications | `GET/POST /certifications`; `GET/PATCH/DELETE /certifications/{certification_id}`. Credentials remain `self_reported`; the app does not independently verify them. |
 | Roadmaps | `GET/POST /roadmaps`; `GET/PATCH/DELETE /roadmaps/{plan_id}`; `GET/POST /roadmaps/{plan_id}/tasks`; `GET/PATCH/DELETE /roadmaps/{plan_id}/tasks/{task_id}`; `GET /roadmaps/tasks`. Plan JSON is Pydantic-validated. Task completion writes progress history. |
 | Progress | `GET /progress`; `GET /progress/summary`; `GET/POST /progress/goals`; `PATCH/DELETE /progress/goals/{goal_id}`. Progress history is append-only; goals are student-owned. |
-| Interview practice | `GET/POST /interviews/sessions`; `GET/DELETE /interviews/sessions/{session_id}`; `POST /interviews/sessions/{session_id}/answers`; `POST /interviews/sessions/{session_id}/answers/evaluate`; `GET /interviews/sessions/{session_id}/summary`. |
+| Interview practice | `GET/POST /interviews/sessions`; `GET/DELETE /interviews/sessions/{session_id}`; `POST /interviews/sessions/{session_id}/answers`; `POST /interviews/sessions/{session_id}/answers/evaluate`; `POST /interviews/sessions/{session_id}/follow-up`; `GET /interviews/sessions/{session_id}/summary`. |
 | Dashboard | `GET /dashboard/summary` returns computed student-owned metrics and explicitly lists missing readiness components. |
+
+Interview generation and session creation accept additive `interview_mode` (`text`, `voice`, or `in_person`) and `answer_mode` values. In-person webcam and browser speech state are client-only and are not uploaded or stored by the API.
 
 ## Gemini AI routes
 

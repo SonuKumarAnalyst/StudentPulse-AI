@@ -106,6 +106,85 @@ def test_interview_answer_evaluation_persistence_summary_and_ownership(client, m
     assert invalid.status_code == 422
 
 
+def test_dynamic_follow_up_persists_and_preserves_stable_indexes(client, monkeypatch):
+    _, owner = register(client, "phase7.follow-up@example.com")
+    role = next(row for row in client.get("/api/v1/career-roles", headers=owner).json() if row["name"] == "Python Developer")
+    response = client.post("/api/v1/interviews/sessions", headers=owner, json={
+        "target_role": role["name"], "career_role_id": role["id"], "questions": ["Explain Python dictionaries."],
+        "interview_type": "mixed", "difficulty": "intermediate", "duration_minutes": 20, "answer_mode": "both",
+    })
+    assert response.status_code == 201
+    session = response.json()
+
+    from app.schemas.entities import InterviewFollowUp
+
+    async def fake_follow_up(**kwargs):
+        return InterviewFollowUp(
+            question="How would you handle duplicate keys in a Python dictionary?",
+            category="technical", difficulty="intermediate", related_skill="Python",
+            based_on_question_index=0,
+        )
+
+    monkeypatch.setattr("app.api.routes.interviews.generate_interview_follow_up", fake_follow_up)
+    response = client.post(
+        f"/api/v1/interviews/sessions/{session['id']}/follow-up",
+        headers=owner,
+        json={"question_index": 0, "answer": "Dictionaries store key-value pairs."},
+    )
+    assert response.status_code == 200, response.text
+    follow_up_index = response.json()["question_index"]
+    assert follow_up_index == len(session["questions"])
+    reopened = client.get(f"/api/v1/interviews/sessions/{session['id']}", headers=owner).json()
+    assert reopened["questions"][follow_up_index].startswith("How would")
+    assert reopened["answers"][0]["question_index"] == 0
+
+
+def test_in_person_session_configuration_is_persisted(client):
+    _, owner = register(client, "phase8.in-person@example.com")
+    role = next(row for row in client.get("/api/v1/career-roles", headers=owner).json() if row["name"] == "Python Developer")
+    session = client.post("/api/v1/interviews/sessions", headers=owner, json={
+        "target_role": role["name"],
+        "career_role_id": role["id"],
+        "questions": ["Explain Python dictionaries."],
+        "interview_type": "technical",
+        "difficulty": "intermediate",
+        "duration_minutes": 20,
+        "answer_mode": "both",
+        "interview_mode": "in_person",
+        "focus_area": "Python",
+    })
+    assert session.status_code == 201, session.text
+    reopened = client.get(f"/api/v1/interviews/sessions/{session.json()['id']}", headers=owner).json()
+    assert reopened["feedback"]["configuration"] == {
+        "duration_minutes": 20,
+        "answer_mode": "both",
+        "interview_mode": "in_person",
+        "focus_area": "Python",
+    }
+
+
+def test_evaluation_failure_preserves_saved_answer(client, monkeypatch):
+    _, owner = register(client, "phase7.eval-failure@example.com")
+    role = next(row for row in client.get("/api/v1/career-roles", headers=owner).json() if row["name"] == "Python Developer")
+    session = client.post("/api/v1/interviews/sessions", headers=owner, json={
+        "target_role": role["name"], "career_role_id": role["id"], "questions": ["Explain Python dictionaries."],
+    }).json()
+
+    async def fake_failure(**_kwargs):
+        from app.services.gemini import GeminiServiceError
+        raise GeminiServiceError(503, "Gemini is temporarily unavailable.")
+
+    monkeypatch.setattr("app.api.routes.interviews.evaluate_interview_answer", fake_failure)
+    response = client.post(
+        f"/api/v1/interviews/sessions/{session['id']}/answers/evaluate",
+        headers=owner,
+        json={"question_index": 0, "answer": "A dictionary maps keys to values."},
+    )
+    assert response.status_code == 503
+    reopened = client.get(f"/api/v1/interviews/sessions/{session['id']}", headers=owner).json()
+    assert reopened["answers"][0]["answer"] == "A dictionary maps keys to values."
+
+
 def test_learning_goals_crud_and_ownership(client):
     _, owner = register(client, "phase6.goal-owner@example.com")
     _, other = register(client, "phase6.goal-other@example.com")

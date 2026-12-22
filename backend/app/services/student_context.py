@@ -2,7 +2,7 @@
 
 from collections import defaultdict
 
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_accessible_role
@@ -27,9 +27,9 @@ def resolve_target_role(db: Session, student: Student, role_id: int | None = Non
     if not student.career_goal:
         return None
     return db.scalar(select(CareerRole).where(
-        CareerRole.name.ilike(student.career_goal),
+        func.lower(CareerRole.name) == student.career_goal.lower(),
         or_(CareerRole.is_template.is_(True), CareerRole.owner_student_id == student.id),
-    ))
+    ).order_by(CareerRole.is_template.desc(), CareerRole.id))
 
 
 def build_student_context(db: Session, student: Student, role: CareerRole | None = None) -> dict:

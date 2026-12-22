@@ -1,0 +1,14 @@
+﻿.interview-character { display: block; width: 100%; height: 100%; object-fit: contain; }
+.interview-character .pulse-head { transform-origin: 200px 240px; animation: pulse-idle 5s ease-in-out infinite; }
+.interview-character .pulse-eyes { transform-origin: 200px 157px; animation: pulse-blink 6s linear infinite; }
+.character-speaking .pulse-head { animation: pulse-talk 1.3s ease-in-out infinite; }
+.character-listening .pulse-head { transform: rotate(-4deg); animation: none; }
+.character-listening .pulse-brows { transform: translateY(-3px); }
+.character-processing .pulse-eyes { opacity: .75; }
+.character-processing .pulse-head { animation: pulse-idle 2s ease-in-out infinite; }
+@keyframes pulse-idle { 50% { transform: translateY(-2px) rotate(1deg); } }
+@keyframes pulse-talk { 35% { transform: rotate(2deg); } 75% { transform: rotate(-1deg); } }
+@keyframes pulse-blink { 0%, 43%, 46%, 100% { transform: scaleY(1); } 44.5% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) {
+  .interview-character .pulse-head, .interview-character .pulse-eyes { animation: none; }
+}

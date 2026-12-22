@@ -1,6 +1,7 @@
 import {
   Activity,
   BookOpen,
+  BrainCircuit,
   ChartNoAxesCombined,
   CircleUserRound,
   FolderKanban,
@@ -19,6 +20,7 @@ export const navigationItems = [
   { label: 'Projects & Certifications', path: '/projects', icon: FolderKanban },
   { label: 'Interview Preparation', path: '/interviews', icon: Activity },
   { label: 'Progress Tracking', path: '/progress', icon: ChartNoAxesCombined },
+  { label: 'Career Twin', path: '/career-twin', icon: BrainCircuit },
   { label: 'Settings', path: '/settings', icon: Settings2 },
 ]
 

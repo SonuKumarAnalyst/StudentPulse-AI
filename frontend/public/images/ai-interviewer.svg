@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" role="img" aria-label="Professional StudentPulse AI interviewer">
+  <defs>
+    <linearGradient id="studio" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dceaf0"/>
+      <stop offset=".55" stop-color="#a9c1ca"/>
+      <stop offset="1" stop-color="#6f929f"/>
+    </linearGradient>
+    <linearGradient id="suit" x1=".2" y1="0" x2=".8" y2="1">
+      <stop offset="0" stop-color="#173d54"/>
+      <stop offset=".7" stop-color="#102d46"/>
+      <stop offset="1" stop-color="#091e2e"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".42" cy=".32" r=".72">
+      <stop offset="0" stop-color="#f2cbb1"/>
+      <stop offset=".65" stop-color="#dea887"/>
+      <stop offset="1" stop-color="#b97d63"/>
+    </radialGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#102d46" flood-opacity=".28"/>
+    </filter>
+  </defs>
+  <rect width="640" height="720" fill="url(#studio)"/>
+  <circle cx="520" cy="140" r="170" fill="#fff" opacity=".16"/>
+  <ellipse cx="320" cy="684" rx="250" ry="36" fill="#102d46" opacity=".18"/>
+  <g filter="url(#shadow)">
+    <path d="M116 720c12-154 68-238 204-238 137 0 194 84 206 238H116z" fill="url(#suit)"/>
+    <path d="M260 493l60 74 61-74 55 227H204l56-227z" fill="#f8fafc"/>
+    <path d="M260 493l60 74-44 45-50-119h34zm121 0l-61 74 44 45 51-119h-34z" fill="#087e83"/>
+    <path d="M320 567l-18 21 18 132 18-132-18-21z" fill="#f47735"/>
+    <path d="M278 455h84v68c-10 22-74 22-84 0v-68z" fill="url(#skin)"/>
+    <ellipse cx="320" cy="337" rx="132" ry="158" fill="url(#skin)"/>
+    <ellipse cx="198" cy="350" rx="20" ry="33" fill="#c99072"/>
+    <ellipse cx="442" cy="350" rx="20" ry="33" fill="#c99072"/>
+    <path d="M190 316c4-137 66-205 130-205 83 0 136 66 138 205-31-45-82-73-138-73-57 0-101 25-130 73z" fill="#242b31"/>
+    <path d="M208 286c16-93 66-139 112-139 55 0 103 49 113 139-38-45-72-63-113-63-46 0-78 19-112 63z" fill="#343d44"/>
+    <path d="M211 295c10-23 31-43 54-52-18 34-21 73-16 112-24-13-34-34-38-60zm218 0c-10-23-31-43-54-52 18 34 21 73 16 112 24-13 34-34 38-60z" fill="#242b31"/>
+    <ellipse cx="270" cy="340" rx="10" ry="8" fill="#34261f"/>
+    <ellipse cx="370" cy="340" rx="10" ry="8" fill="#34261f"/>
+    <path d="M246 318c17-12 38-13 55-4m38 0c17-9 38-8 55 4" fill="none" stroke="#3d302a" stroke-width="8" stroke-linecap="round"/>
+    <path d="M320 350l-10 54c8 7 20 8 30 0" fill="none" stroke="#b87861" stroke-width="5" stroke-linecap="round"/>
+    <path d="M278 423c25 20 59 20 84 0" fill="#fff" stroke="#a66c58" stroke-width="5" stroke-linecap="round"/>
+    <path d="M266 458c27 17 82 17 108 0" fill="none" stroke="#c89076" stroke-width="3" opacity=".6"/>
+  </g>
+  <rect x="0" y="0" width="640" height="720" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="16"/>
+</svg>

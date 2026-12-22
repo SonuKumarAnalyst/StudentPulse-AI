@@ -157,12 +157,13 @@ def create_goal(payload: LearningGoalCreate, db: Session = Depends(get_db), stud
 @router.patch("/goals/{goal_id}", response_model=LearningGoalOut)
 def update_goal(goal_id: int, payload: LearningGoalUpdate, db: Session = Depends(get_db), student: Student = Depends(get_current_student)):
     goal = owned_goal(db, goal_id, student.id)
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+    for key, value in changes.items():
         setattr(goal, key, value)
     if goal.target_value is not None and goal.current_value > goal.target_value:
         raise HTTPException(status_code=422, detail="Current progress cannot exceed the goal target.")
-    if goal.target_value is not None and goal.current_value >= goal.target_value:
-        goal.is_completed = True
+    if goal.target_value is not None and "is_completed" not in changes and ("current_value" in changes or "target_value" in changes):
+        goal.is_completed = goal.current_value >= goal.target_value
     db.commit()
     db.refresh(goal)
     return goal
