@@ -21,6 +21,8 @@ Set-Location ..
 
 The pure-Python SQLAlchemy install workaround is documented in the project's requirements and README for its managed Windows setup. Use the existing virtual environment if already configured. Do not overwrite existing local environment values during discovery or upgrades.
 
+The backend defaults to SQLite for local development. For PostgreSQL deployments, set `DATABASE_URL` to a `postgresql://` or legacy `postgres://` connection string. The engine selects the pinned psycopg 3 driver automatically. Never commit production connection strings.
+
 ## Configuration
 
 Actual settings are loaded by `backend/app/core/config.py` from process environment and the absolute backend/.env path. The root .env.example is a separate template; backend/.env.example lists all current settings. Keep the real config private.
@@ -88,4 +90,4 @@ Read AGENTS.md before changes. Extend existing API routes, schemas and models ra
 
 ## Build and deployment
 
-`npm.cmd run build` invokes Vite and outputs frontend/dist. Static hosting must support BrowserRouter fallback for client routes. Backend can be served as ASGI via Uvicorn; configure CORS and API base URL to match the host. Existing code is oriented toward a local single-instance setup. No checked-in Docker, CI/CD, release or production hosting configuration exists. Keep persistent SQLite storage and use a stable JWT secret for any deployment, secure transport and appropriate rate limits.
+`npm.cmd run build` invokes Vite and outputs frontend/dist. Static hosting must support BrowserRouter fallback for client routes. Backend can be served as ASGI via Uvicorn; configure CORS and API base URL to match the host. The application defaults to SQLite locally and supports PostgreSQL through `DATABASE_URL`. Existing code is oriented toward a local single-instance setup. No checked-in Docker, CI/CD, release or production hosting configuration exists. Keep database storage persistent and use a stable JWT secret for any deployment, secure transport and appropriate rate limits.

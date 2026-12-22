@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.core.security import hash_password
 from app.db.initialize import seed_demo_data
-from app.db.session import build_engine
+from app.db.session import build_engine, normalize_database_url
 from app.models.base import Base
 from app.models.entities import AcademicRecord, AcademicSubject, CareerRole, Student
 
@@ -60,3 +60,15 @@ def test_demo_seed_is_idempotent(tmp_path):
         assert db.scalar(select(func.count()).select_from(Student).where(Student.email == settings.demo_student_email)) == 1
         assert db.scalar(select(func.count()).select_from(CareerRole).where(CareerRole.is_template.is_(True))) == 3
     test_engine.dispose()
+
+
+def test_postgres_connection_urls_select_psycopg_driver():
+    assert normalize_database_url("postgresql://user:password@localhost/studentpulse") == (
+        "postgresql+psycopg://user:password@localhost/studentpulse"
+    )
+    assert normalize_database_url("postgres://user:password@localhost/studentpulse") == (
+        "postgresql+psycopg://user:password@localhost/studentpulse"
+    )
+    assert normalize_database_url("postgresql+psycopg://user:password@localhost/studentpulse") == (
+        "postgresql+psycopg://user:password@localhost/studentpulse"
+    )
