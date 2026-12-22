@@ -227,6 +227,4 @@ Backend tests use isolated test databases and mocked provider calls for most AI 
 
 ## License and affiliation
 
-No `LICENSE` file is currently included, so this repository does not grant reuse or redistribution rights by default. Add a license if you intend to permit reuse.
-
 StudentPulse AI is an independent student innovation project. KIET University branding and campus imagery are used as visual context; this project is not affiliated with, owned by, or endorsed by the university.
